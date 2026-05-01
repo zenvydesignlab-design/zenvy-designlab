@@ -141,10 +141,10 @@ const sampleProjects = [
       'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80',
   },
   {
-    title: 'Restaurant Ordering App (Admin)',
+    title: 'Restaurant Ordering App',
     description: 'Full-stack ordering system with an admin dashboard for restaurant operations.',
     tag: 'App',
-    link: 'https://restaurant-ordering-app-ten.vercel.app/admin',
+    link: 'https://restaurant-ordering-app-ten.vercel.app',
     image:
       'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
   },
