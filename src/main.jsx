@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import './styles.css'
 import WorkCarousel from './components/WorkCarousel.jsx'
-import emailjs from '@emailjs/browser'
+import { useForm, ValidationError } from '@formspree/react'
 
 const HeroScene = lazy(() => import('./components/3d/HeroScene.jsx'))
 const TechScene = lazy(() => import('./components/3d/TechScene.jsx'))
@@ -746,70 +746,36 @@ function AboutPage() {
 }
 
 function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    business: '',
-    message: '',
-  })
-  const [status, setStatus] = useState({ type: '', message: '' }) // type: 'loading', 'success', 'error'
-  const [showWhatsApp, setShowWhatsApp] = useState(false)
+  const [state, handleSubmit] = useForm('mykozyvz')
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
-
-  const validate = () => {
-    if (!formData.name.trim()) return 'Name is required'
-    if (!formData.email.trim() || !/^\S+@\S+\.\S+$/.test(formData.email)) return 'Valid email is required'
-    if (!formData.message.trim()) return 'Message is required'
-    return null
-  }
-
-  const getWhatsAppLink = (data) => {
-    const text = `*New Inquiry for Zenvy*\n\n*Name:* ${data.name}\n*Email:* ${data.email}\n*Business:* ${data.business || 'N/A'}\n*Message:* ${data.message}`
-    return `https://wa.me/917397973352?text=${encodeURIComponent(text)}`
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    const error = validate()
-    if (error) {
-      setStatus({ type: 'error', message: error })
-      return
-    }
-
-    const currentData = { ...formData }
-    setStatus({ type: 'loading', message: 'Sending inquiry...' })
-
-    try {
-      // EmailJS send: serviceID, templateID, data, publicKey
-      await emailjs.send(
-        'service_0n2qntm', // Replace with your Service ID
-        'template_h1v0vbe', // Replace with your Template ID
-        {
-          name: currentData.name,
-          email: currentData.email,
-          business: currentData.business,
-          message: currentData.message,
-        },
-        '0M8q9uD0ZzL8zZ-zH' // Replace with your Public Key
-      )
-
-      setStatus({ type: 'success', message: 'Inquiry sent successfully!' })
-      setShowWhatsApp(true)
-      setFormData({ name: '', email: '', business: '', message: '' })
-    } catch (err) {
-      console.error('EmailJS Error:', err)
-      setStatus({ type: 'error', message: 'Email failed. Redirecting to WhatsApp...' })
-      
-      // Automatic fallback to WhatsApp
-      setTimeout(() => {
-        window.open(getWhatsAppLink(currentData), '_blank')
-        setStatus({ type: 'error', message: 'Redirected to WhatsApp for fallback.' })
-      }, 1500)
-    }
+  if (state.succeeded) {
+    return (
+      <>
+        <PageHero eyebrow="Contact" title="Inquiry Received" text="Thanks! We’ll contact you shortly." />
+        <section className="section pt-0">
+          <Reveal className="mx-auto max-w-xl text-center">
+            <div className="rounded-lg border border-mint/20 bg-mint/5 p-10 shadow-soft backdrop-blur-xl">
+              <span className="mb-6 inline-grid size-16 place-items-center rounded-full bg-mint text-3xl text-ink">✓</span>
+              <h2 className="text-3xl font-black">Success!</h2>
+              <p className="mt-4 text-lg font-medium text-ink/70 dark:text-white/70">
+                Your inquiry has been sent successfully. Our team will review your brief and get back to you soon.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                <a href="#/home" className="primary-cta">Back to Home</a>
+                <a 
+                  href="https://wa.me/917397973352" 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  className="secondary-cta flex items-center justify-center gap-2 border-mint/30 text-mint hover:bg-mint/5"
+                >
+                  Chat on WhatsApp <span>→</span>
+                </a>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      </>
+    )
   }
 
   return (
@@ -820,69 +786,58 @@ function ContactPage() {
           <Reveal>
             <form onSubmit={handleSubmit} className="rounded-lg border border-black/10 bg-white/80 p-6 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
               <div className="grid gap-4 md:grid-cols-2">
-                <input
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="field"
-                  placeholder="Name"
-                  autoComplete="name"
-                />
-                <input
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="field"
-                  placeholder="Email"
-                  type="email"
-                  autoComplete="email"
-                />
+                <div className="grid gap-1">
+                  <input
+                    id="name"
+                    name="name"
+                    className="field"
+                    placeholder="Name"
+                    autoComplete="name"
+                    required
+                  />
+                  <ValidationError prefix="Name" field="name" errors={state.errors} className="text-xs font-bold text-ember" />
+                </div>
+                <div className="grid gap-1">
+                  <input
+                    id="email"
+                    name="email"
+                    className="field"
+                    placeholder="Email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                  />
+                  <ValidationError prefix="Email" field="email" errors={state.errors} className="text-xs font-bold text-ember" />
+                </div>
               </div>
-              <input
-                name="business"
-                value={formData.business}
-                onChange={handleChange}
-                className="field mt-4"
-                placeholder="Business / Brand"
-              />
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                className="field mt-4 min-h-36 resize-none"
-                placeholder="What do you want Zenvy to build?"
-              />
+              <div className="mt-4 grid gap-1">
+                <input
+                  id="business"
+                  name="business"
+                  className="field"
+                  placeholder="Business / Brand"
+                />
+                <ValidationError prefix="Business" field="business" errors={state.errors} className="text-xs font-bold text-ember" />
+              </div>
+              <div className="mt-4 grid gap-1">
+                <textarea
+                  id="message"
+                  name="message"
+                  className="field min-h-36 resize-none"
+                  placeholder="What do you want Zenvy to build?"
+                  required
+                />
+                <ValidationError prefix="Message" field="message" errors={state.errors} className="text-xs font-bold text-ember" />
+              </div>
               
-              {status.message && (
-                <motion.p
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`mt-4 text-sm font-bold ${status.type === 'error' ? 'text-ember' : 'text-mint'}`}
-                >
-                  {status.message}
-                </motion.p>
-              )}
-
               <div className="mt-5 flex flex-wrap gap-3">
                 <button
                   className="primary-cta disabled:opacity-50 disabled:cursor-not-allowed"
                   type="submit"
-                  disabled={status.type === 'loading'}
+                  disabled={state.submitting}
                 >
-                  {status.type === 'loading' ? 'Sending...' : 'Send Inquiry'}
+                  {state.submitting ? 'Sending...' : 'Send Inquiry'}
                 </button>
-                
-                {showWhatsApp && (
-                  <motion.button
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    type="button"
-                    onClick={() => window.open(getWhatsAppLink(formData), '_blank')}
-                    className="secondary-cta flex items-center gap-2 border-mint/30 text-mint hover:bg-mint/5"
-                  >
-                    Continue on WhatsApp <span>→</span>
-                  </motion.button>
-                )}
               </div>
             </form>
           </Reveal>
