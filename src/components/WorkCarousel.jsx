@@ -104,7 +104,14 @@ const WorkCarousel = ({ projects }) => {
                   else if (info.offset.x > 50) handlePrev()
                 }}
               >
-                <div className="group relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl backdrop-blur-md dark:bg-black/20">
+                <div 
+                  className="group relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/20 bg-white/10 shadow-2xl backdrop-blur-md dark:bg-black/20"
+                  onClick={(e) => {
+                    if (variant === 'center' && window.innerWidth < 1024) {
+                      window.open(project.link, '_blank', 'noopener,noreferrer')
+                    }
+                  }}
+                >
                   {/* Project Image */}
                   <img
                     src={project.image}
@@ -135,9 +142,10 @@ const WorkCarousel = ({ projects }) => {
                       <motion.a
                         href={project.link}
                         target="_blank"
-                        rel="noreferrer"
-                        className="mt-6 inline-flex items-center gap-2 text-sm font-black uppercase tracking-widest text-white/90 transition-colors hover:text-white"
+                        rel="noopener noreferrer"
+                        className="relative z-30 mt-6 inline-flex items-center gap-2 text-sm font-black uppercase tracking-widest text-white/90 transition-colors hover:text-white"
                         whileHover={{ x: 5 }}
+                        onClick={(e) => e.stopPropagation()}
                       >
                         View Project <span>→</span>
                       </motion.a>

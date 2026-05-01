@@ -473,7 +473,19 @@ function ProjectGrid({ compact = false, items = projects }) {
     <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-3">
       {visibleProjects.map((project, index) => (
         <Reveal key={project.title} delay={index * 0.06}>
-          <motion.article whileHover={{ y: -8, scale: 1.01 }} transition={{ duration: 0.22 }} className="group overflow-hidden rounded-lg border border-black/10 bg-white/80 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+          <motion.article 
+            whileHover={{ y: -8, scale: 1.01 }} 
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.22 }} 
+            className="group relative overflow-hidden rounded-lg border border-black/10 bg-white/80 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/10"
+          >
+            <a 
+              href={project.link} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="absolute inset-0 z-20 cursor-pointer lg:hidden"
+              aria-label={`View ${project.title}`}
+            />
             <div className="aspect-[4/3] overflow-hidden">
               <img className="h-full w-full object-cover transition duration-700 group-hover:scale-110" src={project.image} alt={project.title} loading="lazy" />
             </div>
@@ -483,7 +495,7 @@ function ProjectGrid({ compact = false, items = projects }) {
                 <span className="rounded-full bg-mint/20 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-ink dark:text-mint">{project.tag}</span>
               </div>
               <p className="mt-4 text-sm font-semibold leading-6 text-ink/65 dark:text-white/65">{project.description}</p>
-              <a className="secondary-cta mt-6 w-full sm:w-fit" href={project.link} target="_blank" rel="noreferrer">
+              <a className="secondary-cta relative z-30 mt-6 w-full sm:w-fit" href={project.link} target="_blank" rel="noopener noreferrer">
                 View Live
               </a>
             </div>
