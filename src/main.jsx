@@ -144,7 +144,7 @@ const sampleProjects = [
     title: 'Restaurant Ordering App',
     description: 'Full-stack ordering system with an admin dashboard for restaurant operations.',
     tag: 'App',
-    link: 'https://restaurant-ordering-app-ten.vercel.app',
+    link: 'https://restaurant-ordering-app-rho.vercel.app',
     image:
       'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
   },
