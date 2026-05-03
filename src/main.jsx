@@ -1,4 +1,4 @@
-import React, { Component, Suspense, lazy, useEffect, useState } from 'react'
+import React, { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import './styles.css'
@@ -7,6 +7,36 @@ import { useForm, ValidationError } from '@formspree/react'
 
 const HeroScene = lazy(() => import('./components/3d/HeroScene.jsx'))
 const TechScene = lazy(() => import('./components/3d/TechScene.jsx'))
+
+const brandingModules = import.meta.glob('./components/social/branding/*.{png,jpg,jpeg,webp,avif}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const reelModules = import.meta.glob('./components/social/reels/*.{mp4,webm,mov}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const formatAssetTitle = (path) => {
+  const fileName = path.split('/').pop().replace(/\.[^/.]+$/, '')
+  return fileName
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+const brandingWork = Object.entries(brandingModules).map(([path, src]) => ({
+  title: formatAssetTitle(path),
+  src,
+}))
+
+const reelsWork = Object.entries(reelModules).map(([path, src], index) => ({
+  title: `Social Reel ${String(index + 1).padStart(2, '0')}`,
+  src,
+}))
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -110,40 +140,47 @@ const services = [
 const sampleProjects = [
   {
     title: 'Restaurant Website',
+    descriptor: 'Web Platform • Menu • Local Brand',
     description: 'Modern responsive website for a restaurant business with a polished dining experience.',
-    tag: 'Website',
+    tag: 'Web Platform',
+    featured: true,
     link: 'https://rohit3576.github.io/resturant.ELYSIUM.restro/',
     image:
       'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
   },
   {
     title: 'Cafe Website',
+    descriptor: 'Web Platform • Menu • Brand Experience',
     description: 'Warm, modern cafe website designed to present the brand, menu, and ambience clearly.',
-    tag: 'Website',
+    tag: 'Web Platform',
     link: 'https://rohit3576.github.io/auracafe.cf/',
     image:
       'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80',
   },
   {
     title: 'Hospital Website',
+    descriptor: 'Web Platform • Healthcare • Service Discovery',
     description: 'Clean healthcare website built for trust, service discovery, and easy patient access.',
-    tag: 'Website',
+    tag: 'Web Platform',
     link: 'https://hospital-health.vercel.app/',
     image:
       'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=80',
   },
   {
     title: 'Gym Website',
+    descriptor: 'Web Platform • Fitness • Lead Generation',
     description: 'High-energy fitness website for showcasing programs, facilities, and member conversion.',
-    tag: 'Website',
+    tag: 'Web Platform',
     link: 'https://rohit3576.github.io/ApexGym.fit/',
     image:
       'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80',
   },
   {
-    title: 'Restaurant Ordering App',
+    title: 'Restaurant Ordering System',
+    descriptor: 'Web Platform • Admin • QR Menu',
     description: 'Full-stack ordering system with an admin dashboard for restaurant operations.',
-    tag: 'App',
+    tag: 'Full System',
+    featured: true,
     link: 'https://restaurant-ordering-app-rho.vercel.app',
     image:
       'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
@@ -153,16 +190,19 @@ const sampleProjects = [
 const clientProjects = [
   {
     title: 'Yuvas Film Production',
+    descriptor: 'Web Platform • Media Brand • Portfolio',
     description: 'Creative portfolio website for a media production brand with a cinematic client presence.',
-    tag: 'Client',
+    tag: 'Client Platform',
+    featured: true,
     link: 'https://yuvasfilmproduction.com/',
     image:
       'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=80',
   },
   {
     title: 'Vibe Oracle Galaxy',
+    descriptor: 'Web Experience • Creative System • Interactive Brand',
     description: 'Immersive live client website with a distinct visual identity and interactive brand feel.',
-    tag: 'Client',
+    tag: 'Digital Experience',
     link: 'https://rohit3576.github.io/Vibe-Oracle.galaxy/',
     image:
       'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=900&q=80',
@@ -170,6 +210,9 @@ const clientProjects = [
 ]
 
 const projects = [...sampleProjects, ...clientProjects]
+const featuredProjects = projects.filter((project) => project.featured).slice(0, 2)
+const standardProjects = projects.filter((project) => !featuredProjects.some((featured) => featured.title === project.title))
+const homepageProjects = [...featuredProjects, ...standardProjects].slice(0, 6)
 
 const tools = {
   Frontend: ['React', 'Next.js', 'Tailwind', 'Framer Motion'],
@@ -460,8 +503,41 @@ function ServiceCard({ service }) {
 function FeaturedWork() {
   return (
     <section className="section overflow-hidden">
-      <SectionHeader eyebrow="Featured Work" title="Case-ready creative, engineered for results" />
-      <WorkCarousel projects={projects} />
+      <SectionHeader eyebrow="Digital Solutions" title="Cinematic project showcase" text="Web / Apps / AI Integrations" />
+      <WorkCarousel projects={homepageProjects} />
+      <div className="mt-20">
+        <SectionHeader eyebrow="Branding" title="Identity systems with visual punch" />
+        <BrandingGrid limit={3} dense />
+      </div>
+      <div className="mt-20">
+        <SectionHeader eyebrow="Content / Reels" title="Social-ready creative highlights" />
+        <ReelsSlider items={reelsWork.slice(0, 6)} />
+      </div>
+      <div className="mt-12 text-center">
+        <a className="primary-cta" href="#/work">View All Work {'->'}</a>
+      </div>
+    </section>
+  )
+}
+
+function WorkHero() {
+  return (
+    <section className="px-4 pb-16 pt-36">
+      <Reveal
+        className="mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] border border-white/10 bg-ink px-6 py-16 text-white shadow-glow dark:bg-white/10 md:px-12 md:py-20"
+        style={{
+          background:
+            'radial-gradient(circle at 84% 12%, rgba(103, 232, 249, 0.22), transparent 32%), linear-gradient(135deg, #101820 0%, #17212f 52%, #0f141c 100%)',
+        }}
+      >
+        <div className="max-w-4xl">
+          <p className="mb-4 text-xs font-black uppercase tracking-[0.24em] text-aqua">Selected Work</p>
+          <h1 className="max-w-full break-words font-display text-4xl font-black leading-tight sm:text-5xl md:text-7xl">Design. Development. Content.</h1>
+          <p className="mt-6 max-w-full break-words text-lg font-semibold leading-8 text-white/72 md:max-w-2xl md:text-xl">
+            We build complete digital systems - not just websites.
+          </p>
+        </div>
+      </Reveal>
     </section>
   )
 }
@@ -494,6 +570,7 @@ function ProjectGrid({ compact = false, items = projects }) {
                 <h3 className="text-2xl font-black">{project.title}</h3>
                 <span className="rounded-full bg-mint/20 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-ink dark:text-mint">{project.tag}</span>
               </div>
+              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-ember">{project.descriptor}</p>
               <p className="mt-4 text-sm font-semibold leading-6 text-ink/65 dark:text-white/65">{project.description}</p>
               <a className="secondary-cta relative z-30 mt-6 w-full sm:w-fit" href={project.link} target="_blank" rel="noopener noreferrer">
                 View Live
@@ -503,6 +580,355 @@ function ProjectGrid({ compact = false, items = projects }) {
         </Reveal>
       ))}
     </div>
+  )
+}
+
+function ControlledProjectGrid({ items = projects }) {
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches)
+  const initialCount = isMobile ? 3 : 6
+  const [visibleCount, setVisibleCount] = useState(initialCount)
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)')
+    const handleChange = () => {
+      const nextIsMobile = media.matches
+      setIsMobile(nextIsMobile)
+      setVisibleCount((count) => Math.max(count, nextIsMobile ? 3 : 6))
+    }
+
+    handleChange()
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  }, [])
+
+  const visibleItems = items.slice(0, visibleCount)
+  const canShowMore = visibleCount < items.length
+  const canShowLess = visibleCount > initialCount
+
+  return (
+    <>
+      <ProjectGrid items={visibleItems} />
+      {(canShowMore || canShowLess) && (
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          {canShowMore && (
+            <button className="primary-cta" type="button" onClick={() => setVisibleCount((count) => Math.min(count + (isMobile ? 3 : 3), items.length))}>
+              Show More
+            </button>
+          )}
+          {canShowLess && (
+            <button className="secondary-cta" type="button" onClick={() => setVisibleCount(initialCount)}>
+              Show Less
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+}
+
+function FeaturedProjectCards({ items = featuredProjects }) {
+  return (
+    <div className="mx-auto mb-16 grid max-w-7xl gap-8 lg:grid-cols-2">
+      {items.map((project, index) => (
+        <Reveal key={project.title} delay={index * 0.06}>
+          <motion.article
+            whileHover={{ y: -10, scale: 1.01 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.24 }}
+            className="group relative overflow-hidden rounded-lg border border-black/10 bg-white/85 shadow-glow backdrop-blur-xl dark:border-white/10 dark:bg-white/10"
+          >
+            <a href={project.link} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-20 lg:hidden" aria-label={`View ${project.title}`} />
+            <div className="aspect-[16/10] overflow-hidden bg-ink">
+              <img className="h-full w-full object-cover transition duration-700 group-hover:scale-105" src={project.image} alt={project.title} loading="lazy" />
+            </div>
+            <div className="p-7 md:p-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-ink px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-white dark:bg-white dark:text-ink">Featured</span>
+                <span className="rounded-full bg-mint/20 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-ink dark:text-mint">{project.tag}</span>
+              </div>
+              <h3 className="mt-5 text-3xl font-black md:text-4xl">{project.title}</h3>
+              <p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-ember">{project.descriptor}</p>
+              <p className="mt-5 max-w-xl text-sm font-semibold leading-7 text-ink/65 dark:text-white/65">{project.description}</p>
+              <a className="secondary-cta relative z-30 mt-7 w-full sm:w-fit" href={project.link} target="_blank" rel="noopener noreferrer">
+                View Live
+              </a>
+            </div>
+          </motion.article>
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+function BrandingGrid({ items = brandingWork, limit, dense = false }) {
+  const [activeBrand, setActiveBrand] = useState(null)
+  const visibleItems = typeof limit === 'number' ? items.slice(0, limit) : items
+  const gridClass = dense
+    ? 'mx-auto grid max-w-7xl gap-5 md:grid-cols-2 xl:grid-cols-3'
+    : 'mx-auto grid max-w-7xl gap-8 md:grid-cols-2'
+
+  useEffect(() => {
+    if (!activeBrand) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setActiveBrand(null)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [activeBrand])
+
+  return (
+    <>
+      <div className={gridClass}>
+        {visibleItems.map((item, index) => (
+          <Reveal key={item.title} delay={index * 0.05}>
+            <motion.button
+              type="button"
+              whileHover={{ y: -10, scale: 1.01 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.22 }}
+              className="group w-full overflow-hidden rounded-lg border border-black/10 bg-white/80 text-left shadow-soft backdrop-blur-xl transition dark:border-white/10 dark:bg-white/10"
+              onClick={() => setActiveBrand(item)}
+            >
+              <div className="aspect-[16/10] overflow-hidden bg-ink/5">
+                <img className="h-full w-full object-cover transition duration-700 group-hover:scale-105" src={item.src} alt={item.title} loading="lazy" />
+              </div>
+              <div className="flex items-center justify-between gap-4 p-6">
+                <h3 className="text-xl font-black">{item.title}</h3>
+                <span className="rounded-full bg-mint/20 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-ink dark:text-mint">Branding</span>
+              </div>
+            </motion.button>
+          </Reveal>
+        ))}
+      </div>
+
+      {activeBrand && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/85 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label={activeBrand.title} onClick={() => setActiveBrand(null)}>
+          <button className="absolute right-4 top-4 grid size-11 place-items-center rounded-full bg-white text-xl font-black text-ink shadow-soft transition hover:-translate-y-0.5" type="button" aria-label="Close preview" onClick={() => setActiveBrand(null)}>
+            x
+          </button>
+          <img className="max-h-[80vh] max-w-full rounded-lg object-contain shadow-glow" src={activeBrand.src} alt={activeBrand.title} onClick={(event) => event.stopPropagation()} />
+        </div>
+      )}
+    </>
+  )
+}
+
+function ReelCard({ reel }) {
+  const videoRef = useRef(null)
+  const [canLoad, setCanLoad] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return undefined
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting)
+        if (entry.isIntersecting) {
+          setCanLoad(true)
+        } else {
+          video.pause()
+        }
+      },
+      { threshold: 0.45, rootMargin: '160px 0px' },
+    )
+
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !canLoad) return
+
+    if (isVisible) {
+      video.play().catch(() => {})
+    } else {
+      video.pause()
+    }
+  }, [canLoad, isVisible])
+
+  return (
+    <motion.div whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.22 }} className="group w-full overflow-hidden rounded-lg border border-black/10 bg-white/80 shadow-soft backdrop-blur-xl transition dark:border-white/10 dark:bg-white/10">
+      <div className="aspect-[9/16] overflow-hidden bg-ink">
+        <video ref={videoRef} className="h-full w-full object-cover" muted loop playsInline preload="none" aria-label={reel.title}>
+          {canLoad && <source src={reel.src} type="video/mp4" />}
+        </video>
+      </div>
+      <div className="p-4">
+        <p className="line-clamp-2 text-sm font-black leading-5">{reel.title}</p>
+        <p className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-ember">Content / Reel</p>
+      </div>
+    </motion.div>
+  )
+}
+
+function ReelsGrid({ items = reelsWork, limit, allowLoadMore = false, horizontal = false }) {
+  const initialCount = limit || 4
+  const [visibleCount, setVisibleCount] = useState(initialCount)
+  const visibleItems = items.slice(0, visibleCount)
+  const layoutClass = horizontal
+    ? 'mx-auto flex max-w-7xl gap-6 overflow-x-auto pb-4'
+    : 'mx-auto flex max-w-7xl gap-6 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4'
+
+  return (
+    <>
+      <div className={layoutClass}>
+        {visibleItems.map((reel, index) => (
+          <Reveal key={reel.title} delay={index * 0.04} className={horizontal ? 'w-[76vw] shrink-0 sm:w-64 md:w-72 lg:w-80' : undefined}>
+            <ReelCard reel={reel} />
+          </Reveal>
+        ))}
+      </div>
+      {allowLoadMore && visibleCount < items.length && (
+        <div className="mt-8 text-center">
+          <button className="secondary-cta" type="button" onClick={() => setVisibleCount((count) => Math.min(count + 2, items.length))}>
+            Load More Reels
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+function ReelSliderVideo({ reel, active, shouldLoad }) {
+  const videoRef = useRef(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !shouldLoad) return
+
+    if (active) {
+      video.play().catch(() => {})
+    } else {
+      video.pause()
+    }
+  }, [active, shouldLoad])
+
+  return (
+    <video ref={videoRef} className="h-full w-full object-cover" muted loop playsInline preload={active ? 'auto' : 'metadata'} aria-label={reel.title}>
+      {shouldLoad && <source src={reel.src} type="video/mp4" />}
+    </video>
+  )
+}
+
+function ReelsSlider({ items = reelsWork.slice(0, 6) }) {
+  const [active, setActive] = useState(0)
+  const sliderRef = useRef(null)
+  const [isInView, setIsInView] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px)')
+    const handleChange = () => setIsDesktop(media.matches)
+
+    handleChange()
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  }, [])
+
+  useEffect(() => {
+    const slider = sliderRef.current
+    if (!slider) return undefined
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.35 },
+    )
+
+    observer.observe(slider)
+    return () => observer.disconnect()
+  }, [])
+
+  const goTo = (nextIndex) => {
+    setActive((nextIndex + items.length) % items.length)
+  }
+
+  const getOffset = (index) => {
+    const raw = index - active
+    if (raw > items.length / 2) return raw - items.length
+    if (raw < -items.length / 2) return raw + items.length
+    return raw
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl" ref={sliderRef}>
+      <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 md:hidden">
+        {items.map((reel, index) => (
+          <button key={reel.title} type="button" className="w-[74vw] shrink-0 snap-center text-left" onClick={() => goTo(index)} aria-label={`Show ${reel.title}`}>
+            <ReelCard reel={reel} />
+          </button>
+        ))}
+      </div>
+
+      <div className="relative hidden h-[34rem] items-center justify-center overflow-hidden md:flex lg:h-[40rem]">
+        {items.map((reel, index) => {
+          const offset = getOffset(index)
+          const activeCard = offset === 0
+          const visible = Math.abs(offset) <= 2
+
+          return (
+            <motion.button
+              key={reel.title}
+              type="button"
+              className="absolute w-64 text-left outline-none lg:w-72"
+              animate={{
+                x: offset * 210,
+                scale: activeCard ? 1 : 0.84,
+                rotateY: offset * -18,
+                rotateZ: offset * 2.5,
+                opacity: visible ? (activeCard ? 1 : 0.52) : 0,
+                zIndex: 20 - Math.abs(offset),
+                filter: activeCard ? 'blur(0px)' : 'blur(1.5px)',
+              }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => goTo(index)}
+              aria-label={`Show ${reel.title}`}
+            >
+              <ReelSlideShell active={activeCard}>
+                <ReelSliderVideo reel={reel} active={isInView && isDesktop && activeCard} shouldLoad={visible} />
+              </ReelSlideShell>
+            </motion.button>
+          )
+        })}
+      </div>
+
+      <div className="mt-8 flex items-center justify-center gap-5">
+        <button className="icon-button" type="button" onClick={() => goTo(active - 1)} aria-label="Previous reel">‹</button>
+        <div className="flex gap-2">
+          {items.map((reel, index) => (
+            <button
+              key={reel.title}
+              type="button"
+              className={`h-1.5 rounded-full transition-all ${index === active ? 'w-8 bg-ink dark:bg-white' : 'w-2 bg-ink/20 dark:bg-white/20'}`}
+              onClick={() => goTo(index)}
+              aria-label={`Go to reel ${index + 1}`}
+            />
+          ))}
+        </div>
+        <button className="icon-button" type="button" onClick={() => goTo(active + 1)} aria-label="Next reel">›</button>
+      </div>
+    </div>
+  )
+}
+
+function ReelSlideShell({ children, active }) {
+  return (
+    <motion.div
+      whileHover={{ y: -8, scale: active ? 1.02 : 1 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ duration: 0.22 }}
+      className={`overflow-hidden rounded-lg border shadow-soft backdrop-blur-xl transition ${
+        active ? 'border-ember/40 bg-white/90 shadow-glow dark:bg-white/10' : 'border-black/10 bg-white/70 dark:border-white/10 dark:bg-white/5'
+      }`}
+    >
+      <div className="aspect-[9/16] overflow-hidden bg-ink">
+        {children}
+      </div>
+    </motion.div>
   )
 }
 
@@ -655,18 +1081,22 @@ function ServicesPage() {
 function WorkPage() {
   return (
     <>
-      <PageHero eyebrow="Work" title="Project systems with measurable outcomes" text="Selected websites, apps, and live client work built with clean presentation and practical business value." />
-      <section className="section overflow-hidden pt-0">
-        <SectionHeader eyebrow="Portfolio" title="Interactive Showcase" />
-        <WorkCarousel projects={projects} />
+      <WorkHero />
+      <section className="section overflow-hidden pt-0 pb-28 md:pb-36">
+        <SectionHeader eyebrow="Digital Solutions" title="Solutions We Build" text="Web • Apps • AI Integrations" />
+        <ControlledProjectGrid items={projects} />
       </section>
-      <section className="section pt-0">
-        <SectionHeader eyebrow="Sample Projects" title="Website and app samples" />
-        <ProjectGrid items={sampleProjects} />
+      <section className="section overflow-hidden pt-0 pb-28 md:pb-36">
+        <SectionHeader eyebrow="Digital Solutions" title="Cinematic project view" text="Swipe through selected systems with more visual focus." />
+        <WorkCarousel projects={homepageProjects} />
       </section>
-      <section className="section pt-0">
-        <SectionHeader eyebrow="Live Client Work" title="Published client projects" />
-        <ProjectGrid items={clientProjects} />
+      <section className="section overflow-hidden pt-0 pb-28 md:pb-36">
+        <SectionHeader eyebrow="Content / Social Media" title="Reels and short-form content" text="Vertical creative built for modern feeds, product storytelling, and thumb-stopping brand presence." />
+        <ReelsSlider items={reelsWork.slice(0, 6)} />
+      </section>
+      <section className="section pt-0 pb-28 md:pb-36">
+        <SectionHeader eyebrow="Branding" title="Brand identity and campaign visuals" text="Larger visual systems designed to make each business feel established, recognizable, and ready for launch." />
+        <BrandingGrid />
       </section>
     </>
   )

@@ -135,6 +135,11 @@ const WorkCarousel = ({ projects }) => {
                       <h3 className="mb-2 text-2xl font-black leading-tight sm:text-3xl">
                         {project.title}
                       </h3>
+                      {project.descriptor && (
+                        <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-ember">
+                          {project.descriptor}
+                        </p>
+                      )}
                       <p className="line-clamp-2 text-sm font-medium text-white/70">
                         {project.description}
                       </p>

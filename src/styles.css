@@ -10,10 +10,22 @@
 
 html {
   scroll-behavior: smooth;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 * {
@@ -30,7 +42,7 @@ body {
   }
 
   .section-title {
-    @apply font-display text-4xl font-black leading-tight md:text-6xl;
+    @apply font-display text-3xl font-black leading-tight sm:text-4xl md:text-6xl;
   }
 
   .nav-link {
