@@ -89,6 +89,21 @@ body {
   .contact-link {
     @apply flex rounded-lg border border-black/10 bg-white/70 px-5 py-4 font-black transition hover:-translate-y-1 dark:border-white/10 dark:bg-white/10;
   }
+
+  .reels-scroll {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .reels-scroll > * {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
 }
 
 .hero-fallback {

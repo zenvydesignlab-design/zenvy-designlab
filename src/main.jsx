@@ -4,17 +4,17 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import './styles.css'
 import WorkCarousel from './components/WorkCarousel.jsx'
 import { useForm, ValidationError } from '@formspree/react'
+import reel01 from './components/social/reels/reel-01.mp4?url'
+import reel02 from './components/social/reels/reel-02.mp4?url'
+import reel03 from './components/social/reels/reel-03.mp4?url'
+import reel04 from './components/social/reels/reel-04.mp4?url'
+import reel05 from './components/social/reels/reel-05.mp4?url'
+import reel06 from './components/social/reels/reel-06.mp4?url'
 
 const HeroScene = lazy(() => import('./components/3d/HeroScene.jsx'))
 const TechScene = lazy(() => import('./components/3d/TechScene.jsx'))
 
 const brandingModules = import.meta.glob('./components/social/branding/*.{png,jpg,jpeg,webp,avif}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
-
-const reelModules = import.meta.glob('./components/social/reels/*.{mp4,webm,mov}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -33,10 +33,32 @@ const brandingWork = Object.entries(brandingModules).map(([path, src]) => ({
   src,
 }))
 
-const reelsWork = Object.entries(reelModules).map(([path, src], index) => ({
-  title: `Social Reel ${String(index + 1).padStart(2, '0')}`,
-  src,
-}))
+const reelsWork = [
+  {
+    src: reel01,
+    title: 'Maybelline Colossal Bubble Mascara',
+  },
+  {
+    src: reel02,
+    title: 'Derma Co SPF 50 Sunscreen',
+  },
+  {
+    src: reel03,
+    title: 'CLAY CO Face Mask',
+  },
+  {
+    src: reel04,
+    title: 'Masaba Powder Blush',
+  },
+  {
+    src: reel05,
+    title: 'MISTI AM & PM Cream',
+  },
+  {
+    src: reel06,
+    title: 'ELIE SAAB Perfume',
+  },
+]
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -511,7 +533,7 @@ function FeaturedWork() {
       </div>
       <div className="mt-20">
         <SectionHeader eyebrow="Content / Reels" title="Social-ready creative highlights" />
-        <ReelsSlider items={reelsWork.slice(0, 6)} />
+        <ReelsSlider items={reelsWork.slice(0, 3)} />
       </div>
       <div className="mt-12 text-center">
         <a className="primary-cta" href="#/work">View All Work {'->'}</a>
@@ -754,12 +776,12 @@ function ReelCard({ reel }) {
   return (
     <motion.div whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.22 }} className="group w-full overflow-hidden rounded-lg border border-black/10 bg-white/80 shadow-soft backdrop-blur-xl transition dark:border-white/10 dark:bg-white/10">
       <div className="aspect-[9/16] overflow-hidden bg-ink">
-        <video ref={videoRef} className="h-full w-full object-cover" muted loop playsInline preload="none" aria-label={reel.title}>
+        <video ref={videoRef} className="h-full w-full object-cover" muted loop playsInline preload="metadata" aria-label={reel.title}>
           {canLoad && <source src={reel.src} type="video/mp4" />}
         </video>
       </div>
       <div className="p-4">
-        <p className="line-clamp-2 text-sm font-black leading-5">{reel.title}</p>
+        <p className="line-clamp-2 text-sm font-medium leading-5 text-ink/70 dark:text-white/70">{reel.title}</p>
         <p className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-ember">Content / Reel</p>
       </div>
     </motion.div>
@@ -809,7 +831,7 @@ function ReelSliderVideo({ reel, active, shouldLoad }) {
   }, [active, shouldLoad])
 
   return (
-    <video ref={videoRef} className="h-full w-full object-cover" muted loop playsInline preload={active ? 'auto' : 'metadata'} aria-label={reel.title}>
+    <video ref={videoRef} className="h-full w-full object-cover" muted loop playsInline preload="metadata" aria-label={reel.title}>
       {shouldLoad && <source src={reel.src} type="video/mp4" />}
     </video>
   )
@@ -888,7 +910,7 @@ function ReelsSlider({ items = reelsWork.slice(0, 6) }) {
               onClick={() => goTo(index)}
               aria-label={`Show ${reel.title}`}
             >
-              <ReelSlideShell active={activeCard}>
+              <ReelSlideShell active={activeCard} title={reel.title}>
                 <ReelSliderVideo reel={reel} active={isInView && isDesktop && activeCard} shouldLoad={visible} />
               </ReelSlideShell>
             </motion.button>
@@ -915,7 +937,7 @@ function ReelsSlider({ items = reelsWork.slice(0, 6) }) {
   )
 }
 
-function ReelSlideShell({ children, active }) {
+function ReelSlideShell({ children, active, title }) {
   return (
     <motion.div
       whileHover={{ y: -8, scale: active ? 1.02 : 1 }}
@@ -928,6 +950,11 @@ function ReelSlideShell({ children, active }) {
       <div className="aspect-[9/16] overflow-hidden bg-ink">
         {children}
       </div>
+      {title && (
+        <div className="p-4">
+          <p className="line-clamp-2 text-sm font-medium leading-5 text-ink/70 dark:text-white/70">{title}</p>
+        </div>
+      )}
     </motion.div>
   )
 }
@@ -1093,6 +1120,16 @@ function WorkPage() {
       <section className="section overflow-hidden pt-0 pb-28 md:pb-36">
         <SectionHeader eyebrow="Content / Social Media" title="Reels and short-form content" text="Vertical creative built for modern feeds, product storytelling, and thumb-stopping brand presence." />
         <ReelsSlider items={reelsWork.slice(0, 6)} />
+        <div className="mt-12 text-center">
+          <a
+            href="https://www.instagram.com/girlies_ugc/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/60 px-6 py-3 text-sm font-bold uppercase tracking-widest text-ink/70 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-ember/30 hover:text-ember dark:border-white/10 dark:bg-white/10 dark:text-white/70 dark:hover:border-ember/50 dark:hover:text-ember"
+          >
+            Watch More Reels on Instagram <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
       </section>
       <section className="section pt-0 pb-28 md:pb-36">
         <SectionHeader eyebrow="Branding" title="Brand identity and campaign visuals" text="Larger visual systems designed to make each business feel established, recognizable, and ready for launch." />
