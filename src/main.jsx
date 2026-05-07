@@ -207,6 +207,26 @@ const sampleProjects = [
     image:
       'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
   },
+  {
+    title: 'Luxury Resort Booking',
+    descriptor: 'Web Platform • Booking System • Premium UI',
+    description: 'A high-end resort booking platform with an elegant UI and seamless reservation flow.',
+    tag: 'Digital Solutions',
+    featured: true,
+    link: 'https://resort-book.vercel.app/',
+    image:
+      'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Dance Studio Platform',
+    descriptor: 'Web Platform • Creative Studio • Modern UI',
+    description: 'Modern studio platform designed for dance professionals with creative presentation.',
+    tag: 'Digital Solutions',
+    featured: true,
+    link: 'https://dance-studio-lilac.vercel.app/',
+    image:
+      'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=900&q=80',
+  },
 ]
 
 const clientProjects = [
